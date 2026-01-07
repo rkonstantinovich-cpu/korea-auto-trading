@@ -1400,12 +1400,22 @@
             }
 
             if (isValid) {
-                // Show success notification
-                showToast('Спасибо! Мы свяжемся с вами в ближайшее время');
 
-                // Reset form
-                document.getElementById('contact-form').reset();
-            }
+    const message = `🚗 Новая заявка с сайта Korea Auto Trading
+
+👤 Имя: ${name}
+📞 Телефон: ${phone}
+💰 Бюджет: ${budget || 'не указан'}
+🚙 Тип авто: ${carType || 'не указан'}
+💬 Комментарий: ${comment || 'нет'}`;
+
+    console.log('Отправляем в Telegram:', message);
+    sendToTelegram(message);
+
+    showToast('Заявка отправлена! Мы скоро свяжемся с вами.');
+    document.getElementById('contact-form').reset();
+}
+
         }
 
         // Toast Notification
@@ -1418,8 +1428,22 @@
                 toast.classList.remove('show');
             }, 3000);
         }
+// ===== TELEGRAM CONFIG =====
+const TELEGRAM_TOKEN = "8354803988:AAFhQELnkpCdO13NFofSlMM8ox6HgVE3hQ4";
+const TELEGRAM_CHAT_ID = "6063504994";
 
+function sendToTelegram(text) {
+    fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text: text
+        })
+    });
+}
         // Initialize
+        
         document.addEventListener('DOMContentLoaded', () => {
             populateCatalog();
             populateReviews();
@@ -1436,5 +1460,6 @@
             });
         });
     </script>
+    
 </body>
 </html>
