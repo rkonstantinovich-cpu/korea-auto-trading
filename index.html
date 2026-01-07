@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korea Auto Trading - Импорт автомобилей из Кореи и Китая</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-red: #DC143C;
+            --dark-blue: #001F4D;
+            --light-bg: #FAFAFA;
+            --text-dark: #333;
+            --text-light: #666;
+            --white: #FFFFFF;
+            --border-color: #E0E0E0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 1rem 2rem;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-blue);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--primary-red);
+            margin-top: 0.2rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary-red);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-red);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .cta-button {
+            background-color: var(--primary-red);
+            color: var(--white);
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            background-color: #B01030;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.3);
+        }
+
+        /* Main Content Offset */
+        main {
+            margin-top: 80px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #001F4D 0%, #003D7A 50%, #DC143C 100%);
+            color: var(--white);
+            padding: 6rem 2rem;
+            text-align: center;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            line-height: 1.8;
+        }
+
+        .hero-tagline {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 2rem 0;
+            color: #FFD700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .hero-button {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid var(--white);
+            background-color: transparent;
+            color: var(--white);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .hero-button:hover {
+            background-color: var(--white);
+            color: var(--dark-blue);
+            transform: translateY(-2px);
+        }
+
+        .hero-button.primary {
+            background-color: var(--primary-red);
+            border-color: var(--primary-red);
+        }
+
+        .hero-button.primary:hover {
+            background-color: #B01030;
+            border-color: #B01030;
+            color: var(--white);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Sections */
+        section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: var(--dark-blue);
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-red);
+            border-radius: 2px;
+        }
+
+        /* Services Section */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .service-card {
+            background-color: var(--light-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .service-card:hover {
+            border-color: var(--primary-red);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(220, 20, 60, 0.15);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-card h3 {
+            color: var(--dark-blue);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .service-card p {
+            color: var(--text-light);
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        /* Catalog Section */
+        .catalog-filters {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--border-color);
+            background-color: var(--white);
+            color: var(--text-dark);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-red);
+            color: var(--white);
+            border-color: var(--primary-red);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-red);
+            color: var(--primary-red);
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .car-card {
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .car-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .car-card.hidden {
+            display: none;
+        }
+
+        .car-image {
+            background: linear-gradient(135deg, #001F4D, #DC143C);
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 3rem;
+        }
+
+        .car-info {
+            padding: 1.5rem;
+        }
+
+        .car-info h3 {
+            color: var(--dark-blue);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .car-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .car-detail {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .car-detail strong {
+            color: var(--text-dark);
+        }
+
+        .car-country {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background-color: var(--primary-red);
+            color: var(--white);
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .car-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            margin-top: 1rem;
+        }
+
+        /* How We Work Section */
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-red);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover .step-number {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.3);
+        }
+
+        .step h3 {
+            color: var(--dark-blue);
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .step p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Reviews Section */
+        .reviews-container {
+            position: relative;
+            margin-top: 2rem;
+        }
+
+        .reviews-wrapper {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            scroll-behavior: smooth;
+        }
+
+        .reviews-wrapper::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .reviews-wrapper::-webkit-scrollbar-track {
+            background-color: var(--light-bg);
+        }
+
+        .reviews-wrapper::-webkit-scrollbar-thumb {
+            background-color: var(--primary-red);
+            border-radius: 3px;
+        }
+
+        .review-card {
+            background-color: var(--light-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            min-width: 350px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary-red);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .review-stars {
+            color: #FFD700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .review-text {
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .review-author {
+            color: var(--dark-blue);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .review-car {
+            color: var(--primary-red);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .reviews-nav {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .reviews-btn {
+            background-color: var(--primary-red);
+            color: var(--white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reviews-btn:hover {
+            background-color: #B01030;
+            transform: scale(1.1);
+        }
+
+        /* Contact Section */
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .contact-info {
+            background-color: var(--light-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .contact-info h3 {
+            color: var(--dark-blue);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .contact-item {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            color: var(--primary-red);
+            min-width: 30px;
+        }
+
+        .contact-item p {
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .contact-item strong {
+            display: block;
+            color: var(--dark-blue);
+            margin-bottom: 0.3rem;
+        }
+
+        .telegram-btn {
+            display: inline-block;
+            background-color: var(--dark-blue);
+            color: var(--white);
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .telegram-btn:hover {
+            background-color: var(--primary-red);
+            transform: translateX(5px);
+        }
+
+        /* Form */
+        .form-container {
+            background-color: var(--light-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .form-container h3 {
+            color: var(--dark-blue);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark-blue);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-submit {
+            background-color: var(--primary-red);
+            color: var(--white);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .form-submit:hover {
+            background-color: #B01030;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.3);
+        }
+
+        .form-error {
+            color: #DC143C;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .form-error.show {
+            display: block;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4CAF50;
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            transition: bottom 0.3s ease;
+            font-weight: 600;
+        }
+
+        .toast.show {
+            bottom: 30px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-blue);
+            color: var(--white);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        footer p {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        footer a {
+            color: var(--primary-red);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: #FFD700;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+            }
+
+            .header-container {
+                gap: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav {
+                gap: 1rem;
+                width: 100%;
+                flex-direction: column;
+            }
+
+            nav a {
+                font-size: 0.9rem;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            main {
+                margin-top: 200px;
+            }
+
+            .hero {
+                padding: 3rem 1rem;
+                min-height: 400px;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .hero-tagline {
+                font-size: 1.3rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .hero-button {
+                width: 100%;
+                padding: 0.8rem 1.5rem;
+            }
+
+            section {
+                padding: 3rem 1rem;
+            }
+
+            section h2 {
+                font-size: 1.8rem;
+                margin-bottom: 2rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .catalog-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+
+            .reviews-wrapper {
+                scroll-snap-type: x mandatory;
+            }
+
+            .review-card {
+                scroll-snap-align: start;
+            }
+
+            nav a::after {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1rem;
+            }
+
+            .logo-subtitle {
+                font-size: 0.6rem;
+            }
+
+            .cta-button {
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+
+            .hero-tagline {
+                font-size: 1.1rem;
+                letter-spacing: 1px;
+            }
+
+            .hero p {
+                font-size: 0.9rem;
+            }
+
+            section {
+                padding: 2rem 1rem;
+            }
+
+            section h2 {
+                font-size: 1.5rem;
+            }
+
+            .service-card {
+                padding: 1.5rem;
+            }
+
+            .car-card {
+                min-height: auto;
+            }
+
+            .review-card {
+                min-width: 90vw;
+            }
+
+            .contact-item {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <div class="header-container">
+            <a href="#home" class="logo">
+                Korea Auto Trading
+                <span class="logo-subtitle">ИМПОРТ ИЗ КОРЕИ И КИТАЯ</span>
+            </a>
+            <nav>
+                <a href="#services">Услуги</a>
+                <a href="#catalog">Каталог</a>
+                <a href="#how-we-work">Как мы работаем</a>
+                <a href="#reviews">Отзывы</a>
+                <a href="#contacts">Контакты</a>
+                <a href="#form" class="cta-button">Оставить заявку</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h1>Импорт автомобилей из Кореи и Китая под ключ</h1>
+                <p>Подбираем лучшие варианты, проверяем техническое состояние, оформляем выкуп и доставляем автомобиль в Россию с полным сопровождением и гарантиями</p>
+                <div class="hero-tagline">ПОДБИРАЕМ. ВЕЗЕМ. ГАРАНТИРУЕМ.</div>
+                <div class="hero-buttons">
+                    <button class="hero-button primary" onclick="scrollToSection('form')">Рассчитать стоимость</button>
+                    <button class="hero-button" onclick="scrollToSection('catalog')">Каталог авто</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services">
+            <h2>Наши услуги</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">🔍</div>
+                    <h3>Подбор авто под ваш бюджет</h3>
+                    <p>Найдем идеальный автомобиль из Кореи или Китая, который соответствует вашим требованиям и финансовым возможностям. Работаем с проверенными площадками и дилерами.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">✓</div>
+                    <h3>Проверка истории и состояния</h3>
+                    <p>Полная диагностика автомобиля, проверка по базам, осмотр с фото и видео отчетами. Вы будете знать все нюансы до покупки.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">💼</div>
+                    <h3>Выкуп и оформление</h3>
+                    <p>Ведем переговоры с продавцами, оформляем документы на аукционах и площадках Кореи и Китая, получаем необходимые сертификаты.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🚚</div>
+                    <h3>Доставка и растаможка</h3>
+                    <p>Организуем логистику от площадки до России, оформляем растаможку, страховку и постановку на учет. Готовим авто к эксплуатации.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Section -->
+        <section id="catalog">
+            <h2>Каталог доступных автомобилей</h2>
+
+            <div class="catalog-filters">
+                <button class="filter-btn active" onclick="filterCatalog('all', 'type')">Все типы</button>
+                <button class="filter-btn" onclick="filterCatalog('sedan', 'type')">Седан</button>
+                <button class="filter-btn" onclick="filterCatalog('crossover', 'type')">Кроссовер</button>
+                <button class="filter-btn" onclick="filterCatalog('electric', 'type')">Электро</button>
+            </div>
+
+            <div class="catalog-filters">
+                <button class="filter-btn active" onclick="filterCatalog('all', 'country')">Все страны</button>
+                <button class="filter-btn" onclick="filterCatalog('korea', 'country')">Корея 🇰🇷</button>
+                <button class="filter-btn" onclick="filterCatalog('china', 'country')">Китай 🇨🇳</button>
+            </div>
+
+            <div class="catalog-grid" id="catalog-grid">
+                <!-- Cars will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- How We Work Section -->
+        <section id="how-we-work">
+            <h2>Как мы работаем</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Заявка и консультация</h3>
+                    <p>Заполняете форму заявки с вашими требованиями. Наш менеджер позвонит для бесплатной консультации в течение часа.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Подбор и расчет</h3>
+                    <p>Ищем варианты на площадках Кореи и Китая. Рассчитываем полную стоимость под ключ с доставкой и растаможкой.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Проверка и выкуп</h3>
+                    <p>Проводим осмотр и диагностику, отправляем фото и видео. При согласии оформляем выкуп на площадке.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Доставка и регистрация</h3>
+                    <p>Организуем доставку в Россию, растаможку и постановку на учет в ГИБДД. Вы получаете готовый к езде автомобиль.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <h3>Поддержка после продажи</h3>
+                    <p>Даем гарантию на проведенные работы. Поддерживаем вас при возникновении вопросов и помогаем с обслуживанием.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reviews Section -->
+        <section id="reviews">
+            <h2>Отзывы клиентов</h2>
+            <div class="reviews-container">
+                <div class="reviews-wrapper" id="reviews-wrapper">
+                    <!-- Reviews will be populated by JavaScript -->
+                </div>
+                <div class="reviews-nav">
+                    <button class="reviews-btn" onclick="scrollReviews(-1)">‹</button>
+                    <button class="reviews-btn" onclick="scrollReviews(1)">›</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contacts & Form Section -->
+        <section id="contacts">
+            <h2>Свяжитесь с нами</h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Информация о компании</h3>
+                    <p style="margin-bottom: 1.5rem; color: var(--text-dark); line-height: 1.7;">
+                        <strong>Korea Auto Trading</strong> — лидер в импорте автомобилей из Кореи и Китая. Мы специализируемся на полном цикле поставки: от подбора до регистрации. Прозрачность, фиксированная цена под ключ и гарантия — основа нашей работы.
+                    </p>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div>
+                            <strong>Адрес офиса:</strong>
+                            <p>г. Темрюк, ул. Коллонтай 8/1</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div>
+                            <strong>Телефон:</strong>
+                            <p><a href="tel:+79951234566" style="color: var(--primary-red); text-decoration: none; font-weight: 600;">+7 995 123-45-66</a></p>
+                            <p style="font-size: 0.9rem; color: var(--text-light);">WhatsApp, Telegram</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">⏰</div>
+                        <div>
+                            <strong>График работы:</strong>
+                            <p>Ежедневно, 9:00–20:00 (МСК)</p>
+                        </div>
+                    </div>
+
+                    <a href="https://t.me/KoreaAutoTemruk" target="_blank" class="telegram-btn">
+                        📱 Наш Telegram-канал
+                    </a>
+                    <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 0.5rem;">с живыми примерами автомобилей</p>
+                </div>
+
+                <div class="form-container" id="form">
+                    <h3>Оставить заявку</h3>
+                    <form id="contact-form" onsubmit="submitForm(event)">
+                        <div class="form-group">
+                            <label for="name">Ваше имя *</label>
+                            <input type="text" id="name" name="name" required>
+                            <div class="form-error" id="name-error">Пожалуйста, укажите ваше имя</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Телефон *</label>
+                            <input type="tel" id="phone" name="phone" placeholder="+7 (9__) ___-__-__" required>
+                            <div class="form-error" id="phone-error">Пожалуйста, укажите корректный номер телефона</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="budget">Бюджет (в рублях)</label>
+                            <input type="number" id="budget" name="budget" placeholder="От 500 000">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="car-type">Тип автомобиля</label>
+                            <select id="car-type" name="car-type">
+                                <option value="">Не важно</option>
+                                <option value="sedan">Седан</option>
+                                <option value="crossover">Кроссовер</option>
+                                <option value="suv">SUV</option>
+                                <option value="electric">Электрокар</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="comment">Комментарий (пожелания, вопросы)</label>
+                            <textarea id="comment" name="comment" placeholder="Например: интересуют корейские авто, не старше 3 лет..."></textarea>
+                        </div>
+
+                        <button type="submit" class="form-submit">Отправить заявку</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; Korea Auto Trading, 2026</p>
+        <p>Импорт автомобилей из Кореи и Китая под ключ с гарантией и полным сопровождением</p>
+        <p><a href="#">Политика конфиденциальности</a></p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Car Catalog Data
+        const cars = [
+            {
+                id: 1,
+                name: 'Kia K5',
+                year: 2023,
+                mileage: 15000,
+                engine: 'Бензин 2.0L',
+                country: 'korea',
+                type: 'sedan',
+                price: 1850000
+            },
+            {
+                id: 2,
+                name: 'Hyundai Sonata',
+                year: 2024,
+                mileage: 8000,
+                engine: 'Бензин 2.5L',
+                country: 'korea',
+                type: 'sedan',
+                price: 2050000
+            },
+            {
+                id: 3,
+                name: 'Kia Sportage',
+                year: 2023,
+                mileage: 20000,
+                engine: 'Дизель 2.0L',
+                country: 'korea',
+                type: 'crossover',
+                price: 2350000
+            },
+            {
+                id: 4,
+                name: 'Hyundai Tucson',
+                year: 2024,
+                mileage: 5000,
+                engine: 'Бензин 2.0L',
+                country: 'korea',
+                type: 'crossover',
+                price: 2450000
+            },
+            {
+                id: 5,
+                name: 'Changan CS75 Plus',
+                year: 2023,
+                mileage: 22000,
+                engine: 'Бензин 1.5L Turbo',
+                country: 'china',
+                type: 'crossover',
+                price: 1550000
+            },
+            {
+                id: 6,
+                name: 'Geely Azkara',
+                year: 2024,
+                mileage: 3000,
+                engine: 'Бензин 1.5L',
+                country: 'china',
+                type: 'crossover',
+                price: 1450000
+            },
+            {
+                id: 7,
+                name: 'Haval H6',
+                year: 2023,
+                mileage: 18000,
+                engine: 'Бензин 1.5L Turbo',
+                country: 'china',
+                type: 'crossover',
+                price: 1750000
+            },
+            {
+                id: 8,
+                name: 'BYD Song Plus DM-i',
+                year: 2024,
+                mileage: 10000,
+                engine: 'Гибрид',
+                country: 'china',
+                type: 'crossover',
+                price: 2150000
+            },
+            {
+                id: 9,
+                name: 'Tesla Model 3',
+                year: 2023,
+                mileage: 12000,
+                engine: 'Электро',
+                country: 'korea',
+                type: 'electric',
+                price: 3200000
+            },
+            {
+                id: 10,
+                name: 'BYD Yuan Plus',
+                year: 2024,
+                mileage: 2000,
+                engine: 'Электро',
+                country: 'china',
+                type: 'electric',
+                price: 2800000
+            }
+        ];
+
+        // Reviews Data
+        const reviews = [
+            {
+                name: 'Александр',
+                city: 'Краснодар',
+                text: 'Отличная работа! Купили Hyundai Tucson из Кореи. Весь процесс занял 2 месяца. Ребята прислали фото и видео с площадки, все было честно. Авто пришло в отличном состоянии. Рекомендую!',
+                car: 'Hyundai Tucson (Корея)',
+                rating: 5
+            },
+            {
+                name: 'Игорь',
+                city: 'Ростов-на-Дону',
+                text: 'Первый раз покупал авто из Китая через импорт. Боялся, что обманут, но ребята из Korea Auto Trading все прозрачно объяснили. Цена под ключ была честной, без скрытых платежей.',
+                car: 'Changan CS75 Plus (Китай)',
+                rating: 5
+            },
+            {
+                name: 'Екатерина',
+                city: 'Сочи',
+                text: 'Нужен был электромобиль. Поели у них BYD Yuan Plus. Доставили в срок, оформили все документы. Теперь ездю с удовольствием! Спасибо за профессионализм.',
+                car: 'BYD Yuan Plus (Китай)',
+                rating: 5
+            },
+            {
+                name: 'Владимир',
+                city: 'Геленджик',
+                text: 'Брал Kia K5 в 2023. Два года прошло, никаких проблем. Ребята помогают с обслуживанием до сих пор. Гарантию не понадобилась использовать, но спокойнее от того, что она есть.',
+                car: 'Kia K5 (Корея)',
+                rating: 5
+            }
+        ];
+
+        // Populate Catalog
+        function populateCatalog() {
+            const catalogGrid = document.getElementById('catalog-grid');
+            catalogGrid.innerHTML = '';
+
+            cars.forEach(car => {
+                const countryEmoji = car.country === 'korea' ? '🇰🇷' : '🇨🇳';
+                const countryName = car.country === 'korea' ? 'Корея' : 'Китай';
+
+                const carCard = document.createElement('div');
+                carCard.className = 'car-card';
+                carCard.setAttribute('data-type', car.type);
+                carCard.setAttribute('data-country', car.country);
+                carCard.innerHTML = `
+                    <div class="car-image">🚗</div>
+                    <div class="car-info">
+                        <span class="car-country">${countryEmoji} ${countryName}</span>
+                        <h3>${car.name}</h3>
+                        <div class="car-details">
+                            <div class="car-detail">
+                                <strong>Год:</strong> ${car.year}
+                            </div>
+                            <div class="car-detail">
+                                <strong>Пробег:</strong> ${car.mileage.toLocaleString()} км
+                            </div>
+                            <div class="car-detail">
+                                <strong>Двигатель:</strong> ${car.engine}
+                            </div>
+                        </div>
+                        <div class="car-price">${(car.price / 1000000).toFixed(2)}M ₽</div>
+                    </div>
+                `;
+                catalogGrid.appendChild(carCard);
+            });
+        }
+
+        // Filter Catalog
+        let activeTypeFilter = 'all';
+        let activeCountryFilter = 'all';
+
+        function filterCatalog(value, filterType) {
+            if (filterType === 'type') {
+                activeTypeFilter = value;
+            } else if (filterType === 'country') {
+                activeCountryFilter = value;
+            }
+
+            const carCards = document.querySelectorAll('.car-card');
+            carCards.forEach(card => {
+                const cardType = card.getAttribute('data-type');
+                const cardCountry = card.getAttribute('data-country');
+
+                const typeMatch = activeTypeFilter === 'all' || cardType === activeTypeFilter;
+                const countryMatch = activeCountryFilter === 'all' || cardCountry === activeCountryFilter;
+
+                if (typeMatch && countryMatch) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Update active button styles
+            event.target.classList.add('active');
+            const siblings = event.target.parentElement.querySelectorAll('.filter-btn');
+            siblings.forEach(btn => {
+                if (btn !== event.target) {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Populate Reviews
+        function populateReviews() {
+            const reviewsWrapper = document.getElementById('reviews-wrapper');
+            reviewsWrapper.innerHTML = '';
+
+            reviews.forEach(review => {
+                const stars = '★'.repeat(review.rating);
+                const reviewCard = document.createElement('div');
+                reviewCard.className = 'review-card';
+                reviewCard.innerHTML = `
+                    <div class="review-stars">${stars}</div>
+                    <div class="review-text">"${review.text}"</div>
+                    <div class="review-author">${review.name}, ${review.city}</div>
+                    <div class="review-car">${review.car}</div>
+                `;
+                reviewsWrapper.appendChild(reviewCard);
+            });
+        }
+
+        // Scroll Reviews
+        function scrollReviews(direction) {
+            const reviewsWrapper = document.getElementById('reviews-wrapper');
+            const scrollAmount = 380; // Approximate card width + gap
+            reviewsWrapper.scrollBy({
+                left: direction * scrollAmount,
+                behavior: 'smooth'
+            });
+        }
+
+        // Smooth Scroll to Section
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Form Submission
+        function submitForm(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const budget = document.getElementById('budget').value.trim();
+            const carType = document.getElementById('car-type').value;
+            const comment = document.getElementById('comment').value.trim();
+
+            // Validation
+            let isValid = true;
+
+            // Reset errors
+            document.getElementById('name-error').classList.remove('show');
+            document.getElementById('phone-error').classList.remove('show');
+
+            if (!name) {
+                document.getElementById('name-error').classList.add('show');
+                isValid = false;
+            }
+
+            if (!phone || phone.length < 10) {
+                document.getElementById('phone-error').classList.add('show');
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Show success notification
+                showToast('Спасибо! Мы свяжемся с вами в ближайшее время');
+
+                // Reset form
+                document.getElementById('contact-form').reset();
+            }
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            populateCatalog();
+            populateReviews();
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && document.querySelector(href)) {
+                    e.preventDefault();
+                    scrollToSection(href.substring(1));
+                }
+            });
+        });
+    </script>
+</body>
+</html>
